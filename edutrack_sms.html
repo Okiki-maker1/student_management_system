@@ -1,0 +1,578 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>EduTrack — School Management System</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=DM+Sans:ital,wght@0,300;0,400;0,500;0,600;1,400&family=DM+Mono:wght@400;500&display=swap');
+  *{box-sizing:border-box;margin:0;padding:0}
+  :root{
+    --bg:#0f1117;--bg2:#181b23;--bg3:#1e2130;--bg4:#252a3a;
+    --border:#2e3347;--border2:#3a4060;
+    --text:#e8eaf0;--text2:#8b90a8;--text3:#5a607a;
+    --accent:#4f8ef7;--accent2:#7c6af5;--green:#3ecf8e;
+    --amber:#f5a623;--red:#f55656;--pink:#e05ce2;
+    --card:#1e2130;--card2:#252a3a;
+    --radius:10px;--radius2:14px;
+  }
+  body{background:var(--bg);color:var(--text);font-family:'DM Sans',sans-serif;font-size:14px;line-height:1.5;height:100vh;display:flex;overflow:hidden}
+  .sidebar{width:220px;min-width:220px;background:var(--bg2);border-right:1px solid var(--border);display:flex;flex-direction:column}
+  .logo{padding:20px 18px 16px;border-bottom:1px solid var(--border)}
+  .logo-mark{font-size:18px;font-weight:600;color:var(--accent);letter-spacing:-0.5px}
+  .logo-sub{font-size:11px;color:var(--text3);margin-top:2px}
+  nav{padding:12px 10px;flex:1}
+  .nav-section{font-size:10px;font-weight:600;color:var(--text3);letter-spacing:1px;text-transform:uppercase;padding:8px 8px 4px;margin-top:8px}
+  .nav-item{display:flex;align-items:center;gap:10px;padding:8px 10px;border-radius:8px;cursor:pointer;color:var(--text2);font-size:13px;transition:all 0.15s;margin:1px 0}
+  .nav-item:hover{background:var(--bg3);color:var(--text)}
+  .nav-item.active{background:rgba(79,142,247,0.12);color:var(--accent);font-weight:500}
+  .main{flex:1;display:flex;flex-direction:column;overflow:hidden}
+  .topbar{padding:14px 24px;border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between;background:var(--bg2)}
+  .page-title{font-size:16px;font-weight:600}
+  .topbar-actions{display:flex;gap:8px;align-items:center}
+  .btn{padding:7px 14px;border-radius:8px;border:none;cursor:pointer;font-size:13px;font-weight:500;font-family:inherit;transition:all 0.15s;display:inline-flex;align-items:center;gap:6px}
+  .btn-primary{background:var(--accent);color:#fff}
+  .btn-primary:hover{background:#3d7de8}
+  .btn-ghost{background:var(--bg3);color:var(--text2);border:1px solid var(--border)}
+  .btn-ghost:hover{background:var(--bg4);color:var(--text)}
+  .btn-danger{background:rgba(245,86,86,0.12);color:var(--red);border:1px solid rgba(245,86,86,0.2)}
+  .btn-danger:hover{background:rgba(245,86,86,0.2)}
+  .btn-sm{padding:5px 10px;font-size:12px}
+  .content{flex:1;overflow-y:auto;padding:24px}
+  .cards-row{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-bottom:24px}
+  .stat-card{background:var(--card);border:1px solid var(--border);border-radius:var(--radius2);padding:16px 18px}
+  .stat-label{font-size:11px;color:var(--text3);font-weight:500;letter-spacing:0.5px;text-transform:uppercase;margin-bottom:6px}
+  .stat-value{font-size:26px;font-weight:600;font-family:'DM Mono',monospace}
+  .stat-sub{font-size:11px;color:var(--text3);margin-top:4px}
+  .stat-dot{display:inline-block;width:6px;height:6px;border-radius:50%;margin-right:4px}
+  table{width:100%;border-collapse:collapse}
+  th{text-align:left;font-size:11px;color:var(--text3);font-weight:600;letter-spacing:0.5px;text-transform:uppercase;padding:10px 14px;border-bottom:1px solid var(--border);background:var(--bg2)}
+  td{padding:11px 14px;border-bottom:1px solid var(--border);font-size:13px;vertical-align:middle}
+  tr:last-child td{border-bottom:none}
+  tr:hover td{background:var(--bg3)}
+  .table-wrap{background:var(--card);border:1px solid var(--border);border-radius:var(--radius2);overflow:hidden}
+  .badge{display:inline-block;padding:2px 8px;border-radius:20px;font-size:11px;font-weight:500}
+  .badge-a{background:rgba(62,207,142,0.15);color:var(--green)}
+  .badge-b{background:rgba(79,142,247,0.15);color:var(--accent)}
+  .badge-c{background:rgba(245,166,35,0.15);color:var(--amber)}
+  .badge-d,.badge-e{background:rgba(245,86,86,0.1);color:var(--red)}
+  .badge-f{background:rgba(245,86,86,0.2);color:var(--red)}
+  .badge-male{background:rgba(79,142,247,0.1);color:var(--accent)}
+  .badge-female{background:rgba(224,92,226,0.1);color:var(--pink)}
+  .modal-overlay{position:fixed;inset:0;background:rgba(0,0,0,0.65);display:flex;align-items:center;justify-content:center;z-index:100}
+  .modal{background:var(--bg2);border:1px solid var(--border2);border-radius:16px;padding:28px;width:560px;max-width:95vw;max-height:90vh;overflow-y:auto}
+  .modal-title{font-size:16px;font-weight:600;margin-bottom:20px}
+  .form-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+  .form-full{grid-column:1/-1}
+  .form-group{display:flex;flex-direction:column;gap:5px}
+  label{font-size:12px;color:var(--text3);font-weight:500}
+  input,select,textarea{background:var(--bg3);border:1px solid var(--border);border-radius:8px;padding:8px 11px;color:var(--text);font-family:inherit;font-size:13px;outline:none;transition:border-color 0.15s;width:100%}
+  input:focus,select:focus{border-color:var(--accent)}
+  select option{background:var(--bg2)}
+  .modal-actions{display:flex;gap:8px;justify-content:flex-end;margin-top:20px;padding-top:16px;border-top:1px solid var(--border)}
+  .avatar{width:30px;height:30px;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;font-size:12px;font-weight:600;flex-shrink:0}
+  .search-bar{position:relative}
+  .search-bar input{padding-left:32px;width:260px}
+  .search-icon{position:absolute;left:10px;top:50%;transform:translateY(-50%);color:var(--text3)}
+  .empty-state{text-align:center;padding:48px;color:var(--text3)}
+  .empty-icon{font-size:32px;margin-bottom:12px}
+  .tabs{display:flex;gap:4px;border-bottom:1px solid var(--border);margin-bottom:20px}
+  .tab{padding:8px 14px;cursor:pointer;font-size:13px;color:var(--text2);border-bottom:2px solid transparent;margin-bottom:-1px;transition:all 0.15s}
+  .tab.active{color:var(--accent);border-bottom-color:var(--accent)}
+  .tab:hover:not(.active){color:var(--text)}
+  .progress-bar{height:6px;background:var(--bg4);border-radius:3px;overflow:hidden;width:90px;display:inline-block;vertical-align:middle}
+  .progress-fill{height:100%;border-radius:3px}
+  .chip{display:inline-flex;align-items:center;padding:3px 10px;border-radius:20px;font-size:12px;background:var(--bg3);border:1px solid var(--border);color:var(--text2);cursor:pointer;transition:all 0.15s}
+  .chip:hover{border-color:var(--border2);color:var(--text)}
+  .chip.active{background:rgba(79,142,247,0.1);border-color:rgba(79,142,247,0.3);color:var(--accent)}
+  .filter-row{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:16px;align-items:center}
+  .filter-sep{width:1px;height:18px;background:var(--border);margin:0 4px}
+  .profile-header{display:flex;gap:20px;align-items:flex-start;background:var(--card);border:1px solid var(--border);border-radius:var(--radius2);padding:20px;margin-bottom:20px}
+  .profile-avatar{width:64px;height:64px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:22px;font-weight:600;flex-shrink:0}
+  .info-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+  .info-item{background:var(--bg3);border-radius:8px;padding:12px}
+  .info-label{font-size:11px;color:var(--text3);margin-bottom:3px}
+  .info-value{font-size:13px;font-weight:500}
+  .alert{padding:10px 14px;border-radius:8px;font-size:13px;margin-bottom:16px}
+  .alert-success{background:rgba(62,207,142,0.1);border:1px solid rgba(62,207,142,0.2);color:var(--green)}
+  .section-divider{font-size:11px;color:var(--text3);font-weight:600;letter-spacing:0.5px;text-transform:uppercase;padding:8px 0 4px;margin-top:4px}
+</style>
+</head>
+<body>
+
+<div class="sidebar">
+  <div class="logo">
+    <div class="logo-mark">EduTrack</div>
+    <div class="logo-sub">School Management System</div>
+  </div>
+  <nav>
+    <div class="nav-section">Overview</div>
+    <div class="nav-item active" onclick="navigate('dashboard')">
+      <svg width="16" height="16" viewBox="0 0 16 16" fill="none"><rect x="1" y="1" width="6" height="6" rx="1.5" fill="currentColor" opacity="0.8"/><rect x="9" y="1" width="6" height="6" rx="1.5" fill="currentColor" opacity="0.5"/><rect x="1" y="9" width="6" height="6" rx="1.5" fill="currentColor" opacity="0.5"/><rect x="9" y="9" width="6" height="6" rx="1.5" fill="currentColor" opacity="0.3"/></svg>
+      Dashboard
+    </div>
+    <div class="nav-section">Academics</div>
+    <div class="nav-item" onclick="navigate('students')">
+      <svg width="16" height="16" viewBox="0 0 16 16" fill="none"><circle cx="8" cy="5" r="3" fill="currentColor"/><path d="M2 13c0-3.3 2.7-6 6-6s6 2.7 6 6" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>
+      Students
+    </div>
+    <div class="nav-item" onclick="navigate('classes')">
+      <svg width="16" height="16" viewBox="0 0 16 16" fill="none"><rect x="1" y="3" width="14" height="10" rx="2" stroke="currentColor" stroke-width="1.5"/><path d="M5 7h6M5 9.5h4" stroke="currentColor" stroke-width="1.2" stroke-linecap="round"/></svg>
+      Classes
+    </div>
+    <div class="nav-item" onclick="navigate('results')">
+      <svg width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M3 13V8M6.5 13V5M10 13V7M13.5 13V3" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>
+      Results
+    </div>
+    <div class="nav-section">Admin</div>
+    <div class="nav-item" onclick="navigate('teachers')">
+      <svg width="16" height="16" viewBox="0 0 16 16" fill="none"><circle cx="6" cy="5" r="2.5" fill="currentColor" opacity="0.8"/><path d="M1 13c0-2.8 2.2-5 5-5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/><path d="M11 9v5M8.5 11.5h5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>
+      Teachers
+    </div>
+    <div class="nav-item" onclick="navigate('attendance')">
+      <svg width="16" height="16" viewBox="0 0 16 16" fill="none"><rect x="2" y="3" width="12" height="11" rx="2" stroke="currentColor" stroke-width="1.5"/><path d="M5 1v3M11 1v3M2 7h12" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"/><path d="M5.5 10.5l1.5 1.5 3-3" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      Attendance
+    </div>
+  </nav>
+  <div style="padding:12px 16px;border-top:1px solid var(--border);font-size:11px;color:var(--text3)">
+    Data saved locally in browser
+  </div>
+</div>
+
+<div class="main">
+  <div class="topbar">
+    <div class="page-title" id="page-title">Dashboard</div>
+    <div class="topbar-actions" id="topbar-actions"></div>
+  </div>
+  <div class="content" id="content">
+    <div class="empty-state"><div class="empty-icon">⏳</div>Loading...</div>
+  </div>
+</div>
+
+<div id="modal-root"></div>
+
+<script>
+const CLASSES = ['JSS1','JSS2','JSS3','SS1','SS2','SS3'];
+const SUBJECTS = ['Mathematics','English Language','Basic Science','Social Studies','Civic Education','Agricultural Science','Computer Studies','Physical Education','French Language','Fine Art','Economics','Biology','Chemistry','Physics','Literature in English','Government'];
+const TERMS = ['First Term','Second Term','Third Term'];
+const SESSIONS = ['2023/2024','2024/2025','2025/2026','2026/2027'];
+const PALETTE = ['#4f8ef7','#7c6af5','#3ecf8e','#f5a623','#e05ce2','#f55656','#00c9c9','#ff8a4c'];
+
+let DB = {
+  students:[],teachers:[],results:[],attendance:[],
+  nextStudentNum:1000,nextTeacherNum:100,
+  currentTerm:'First Term',currentSession:'2025/2026'
+};
+
+// ---- State ----
+let UI = {page:'dashboard',search:'',classFilter:'',genderFilter:'',viewStudentId:null};
+
+// ---- Storage (localStorage fallback since no window.storage) ----
+function saveDB(){try{localStorage.setItem('edutrack_v1',JSON.stringify(DB));}catch(e){}}
+function loadDB(){try{const d=localStorage.getItem('edutrack_v1');if(d)DB=JSON.parse(d);}catch(e){}}
+
+// ---- Utils ----
+function genSId(){return 'STU'+(DB.nextStudentNum++);}
+function genTId(){return 'TCH'+(DB.nextTeacherNum++);}
+function initials(n){return n.split(' ').map(w=>w[0]||'').join('').slice(0,2).toUpperCase();}
+function colorFor(name){let h=0;for(const c of(name||'A'))h=(h*31+c.charCodeAt(0))%PALETTE.length;return PALETTE[h];}
+function calcGrade(s){if(s>=75)return'A';if(s>=65)return'B';if(s>=55)return'C';if(s>=45)return'D';if(s>=40)return'E';return'F';}
+function gradeBadge(g){return `<span class="badge badge-${g.toLowerCase()}">${g}</span>`;}
+function ordinal(n){return n+(n===1?'st':n===2?'nd':n===3?'rd':'th');}
+function avatar(name,size=30,fsize=12){const c=colorFor(name);return `<div class="avatar" style="width:${size}px;height:${size}px;background:${c}22;color:${c};font-size:${fsize}px">${initials(name)}</div>`;}
+
+function getResults(sid,term,session){return DB.results.filter(r=>r.studentId===sid&&r.term===term&&r.session===session);}
+function classStudents(cls){return DB.students.filter(s=>s.class===cls);}
+
+function calcPosition(sid,cls,term,session){
+  const list=classStudents(cls).map(s=>{
+    const res=getResults(s.id,term,session);
+    const tot=res.reduce((a,r)=>a+Number(r.score||0),0);
+    return{id:s.id,avg:res.length?tot/res.length:0};
+  }).sort((a,b)=>b.avg-a.avg);
+  const i=list.findIndex(x=>x.id===sid);
+  return i>=0?ordinal(i+1):'N/A';
+}
+
+// ---- Navigation ----
+function navigate(page,extra={}){
+  UI={...UI,page,search:'',classFilter:'',genderFilter:'',...extra};
+  document.querySelectorAll('.nav-item').forEach(el=>{
+    el.classList.toggle('active',el.getAttribute('onclick')&&el.getAttribute('onclick').includes(`'${page}'`));
+  });
+  render();
+}
+
+// ---- Render Engine ----
+function render(){
+  const fns={dashboard,students,classes,results,teachers,attendance,studentProfile};
+  const fn=fns[UI.page]||dashboard;
+  document.getElementById('content').innerHTML=fn();
+  document.getElementById('page-title').textContent={
+    dashboard:'Dashboard',students:'Students',classes:'Classes',
+    results:'Results & Gradebook',teachers:'Teachers',attendance:'Attendance',
+    studentProfile:'Student Profile'
+  }[UI.page]||'';
+  document.getElementById('topbar-actions').innerHTML=topbarActions();
+}
+
+function topbarActions(){
+  if(UI.page==='students')return`<div class="search-bar"><span class="search-icon" style="font-size:15px">⌕</span><input placeholder="Name or ID…" value="${UI.search}" oninput="UI.search=this.value;render()"></div><button class="btn btn-primary" onclick="openStudentModal()">+ Add Student</button>`;
+  if(UI.page==='teachers')return`<button class="btn btn-primary" onclick="openTeacherModal()">+ Add Teacher</button>`;
+  if(UI.page==='results')return`
+    <select style="width:auto;padding:7px 11px" onchange="DB.currentTerm=this.value;saveDB();render()">${TERMS.map(t=>`<option${t===DB.currentTerm?' selected':''}>${t}</option>`).join('')}</select>
+    <select style="width:auto;padding:7px 11px" onchange="DB.currentSession=this.value;saveDB();render()">${SESSIONS.map(s=>`<option${s===DB.currentSession?' selected':''}>${s}</option>`).join('')}</select>`;
+  if(UI.page==='studentProfile')return`<button class="btn btn-ghost" onclick="navigate('students')">← Back</button><button class="btn btn-primary" onclick="openStudentModal('${UI.viewStudentId}')">Edit Student</button>`;
+  return'';
+}
+
+// ---- Pages ----
+function dashboard(){
+  const tot=DB.students.length,male=DB.students.filter(s=>s.gender==='Male').length,female=tot-male;
+  const best=DB.students.map(s=>{
+    const res=getResults(s.id,DB.currentTerm,DB.currentSession);
+    const sum=res.reduce((a,r)=>a+Number(r.score||0),0);
+    const avg=res.length?sum/res.length:null;
+    return{...s,avg,count:res.length};
+  }).filter(s=>s.count>0).sort((a,b)=>b.avg-a.avg).slice(0,5);
+  const classDist=CLASSES.map(c=>({c,n:classStudents(c).length}));
+  return`
+  <div class="cards-row">
+    <div class="stat-card"><div class="stat-label">Total Students</div><div class="stat-value">${tot}</div><div class="stat-sub"><span class="stat-dot" style="background:var(--accent)"></span>${male} M · ${female} F</div></div>
+    <div class="stat-card"><div class="stat-label">Classes</div><div class="stat-value">${CLASSES.length}</div><div class="stat-sub">JSS1 – SS3</div></div>
+    <div class="stat-card"><div class="stat-label">Teachers</div><div class="stat-value">${DB.teachers.length}</div><div class="stat-sub">On staff</div></div>
+    <div class="stat-card"><div class="stat-label">Current</div><div class="stat-value" style="font-size:14px;padding-top:5px">${DB.currentSession}</div><div class="stat-sub">${DB.currentTerm}</div></div>
+  </div>
+  <div style="display:grid;grid-template-columns:1fr 1fr;gap:16px">
+    <div class="table-wrap">
+      <div style="padding:14px 16px;border-bottom:1px solid var(--border);font-size:13px;font-weight:600">Students per Class</div>
+      <table><thead><tr><th>Class</th><th>Students</th><th>Distribution</th></tr></thead><tbody>
+        ${classDist.map(({c,n})=>{const pct=tot?Math.round(n/tot*100):0;return`<tr><td><strong>${c}</strong></td><td style="font-family:'DM Mono',monospace">${n}</td><td><div class="progress-bar"><div class="progress-fill" style="width:${pct}%;background:var(--accent)"></div></div> <span style="font-size:11px;color:var(--text3)">${pct}%</span></td></tr>`;}).join('')}
+      </tbody></table>
+    </div>
+    <div class="table-wrap">
+      <div style="padding:14px 16px;border-bottom:1px solid var(--border);font-size:13px;font-weight:600">Top Performers — ${DB.currentTerm}</div>
+      ${best.length===0?`<div class="empty-state" style="padding:32px"><div class="empty-icon" style="font-size:24px">📊</div>No result data yet</div>`:`
+      <table><thead><tr><th>#</th><th>Student</th><th>Class</th><th>Avg</th></tr></thead><tbody>
+        ${best.map((s,i)=>`<tr><td style="font-weight:600;color:var(--accent)">${i+1}</td><td><div style="display:flex;align-items:center;gap:8px">${avatar(s.name,24,10)}${s.name}</div></td><td>${s.class}</td><td style="font-family:'DM Mono',monospace;color:var(--green)">${s.avg.toFixed(1)}</td></tr>`).join('')}
+      </tbody></table>`}
+    </div>
+  </div>
+  ${tot===0?`<div class="table-wrap" style="padding:48px;text-align:center;margin-top:16px"><div style="font-size:32px;margin-bottom:12px">🏫</div><div style="font-size:15px;font-weight:500;color:var(--text2);margin-bottom:8px">Welcome to EduTrack</div><div style="color:var(--text3);margin-bottom:16px">Start by adding your students</div><button class="btn btn-primary" onclick="navigate('students')">Go to Students →</button></div>`:''}`;
+}
+
+function students(){
+  let list=DB.students;
+  if(UI.search){const q=UI.search.toLowerCase();list=list.filter(s=>s.name.toLowerCase().includes(q)||s.id.toLowerCase().includes(q));}
+  if(UI.classFilter)list=list.filter(s=>s.class===UI.classFilter);
+  if(UI.genderFilter)list=list.filter(s=>s.gender===UI.genderFilter);
+  return`
+  <div class="filter-row">
+    <span class="chip${!UI.classFilter?' active':''}" onclick="UI.classFilter='';render()">All Classes</span>
+    ${CLASSES.map(c=>`<span class="chip${UI.classFilter===c?' active':''}" onclick="UI.classFilter='${c}';render()">${c}</span>`).join('')}
+    <div class="filter-sep"></div>
+    <span class="chip${!UI.genderFilter?' active':''}" onclick="UI.genderFilter='';render()">All</span>
+    <span class="chip${UI.genderFilter==='Male'?' active':''}" onclick="UI.genderFilter='Male';render()">Male</span>
+    <span class="chip${UI.genderFilter==='Female'?' active':''}" onclick="UI.genderFilter='Female';render()">Female</span>
+  </div>
+  <div class="table-wrap">
+    <table><thead><tr><th>Student</th><th>ID</th><th>Class</th><th>Gender</th><th>Age</th><th>Parent Phone</th><th>Actions</th></tr></thead><tbody>
+      ${list.length===0?`<tr><td colspan="7"><div class="empty-state"><div class="empty-icon">👤</div>${DB.students.length===0?'No students yet. Click + Add Student to begin.':'No students match your filters.'}</div></td></tr>`
+      :list.map(s=>`<tr>
+        <td><div style="display:flex;align-items:center;gap:10px">${avatar(s.name)}<div><div style="font-weight:500">${s.name}</div><div style="font-size:11px;color:var(--text3)">${s.address||''}</div></div></div></td>
+        <td style="font-family:'DM Mono',monospace;font-size:12px;color:var(--text2)">${s.id}</td>
+        <td><span class="badge badge-b">${s.class}</span></td>
+        <td><span class="badge badge-${s.gender==='Male'?'male':'female'}">${s.gender}</span></td>
+        <td>${s.age||'—'}</td>
+        <td>${s.parentPhone||'—'}</td>
+        <td><div style="display:flex;gap:4px">
+          <button class="btn btn-ghost btn-sm" onclick="navigate('studentProfile',{viewStudentId:'${s.id}'})">View</button>
+          <button class="btn btn-ghost btn-sm" onclick="openStudentModal('${s.id}')">Edit</button>
+          <button class="btn btn-danger btn-sm" onclick="deleteStudent('${s.id}')">Del</button>
+        </div></td>
+      </tr>`).join('')}
+    </tbody></table>
+  </div>
+  <div style="margin-top:10px;font-size:12px;color:var(--text3)">Showing ${list.length} of ${DB.students.length} students</div>`;
+}
+
+function classes(){
+  return`<div style="display:grid;grid-template-columns:repeat(3,1fr);gap:16px">
+    ${CLASSES.map(cls=>{
+      const sts=classStudents(cls);
+      const male=sts.filter(s=>s.gender==='Male').length,female=sts.length-male;
+      return`<div class="table-wrap">
+        <div style="padding:14px 16px;border-bottom:1px solid var(--border);display:flex;justify-content:space-between;align-items:center">
+          <div style="font-size:15px;font-weight:600">${cls}</div>
+          <span class="badge badge-b">${sts.length}</span>
+        </div>
+        <div style="padding:14px 16px">
+          <div style="font-size:12px;color:var(--text3);margin-bottom:10px">${male} Male · ${female} Female</div>
+          ${sts.slice(0,4).map(s=>`<div style="display:flex;align-items:center;gap:8px;margin-bottom:6px">${avatar(s.name,24,10)}<span style="font-size:12px">${s.name}</span></div>`).join('')}
+          ${sts.length>4?`<div style="font-size:11px;color:var(--text3)">+${sts.length-4} more</div>`:''}
+          ${sts.length===0?`<div style="font-size:12px;color:var(--text3)">No students enrolled</div>`:''}
+        </div>
+        <div style="padding:10px 16px;border-top:1px solid var(--border)">
+          <button class="btn btn-ghost btn-sm" onclick="UI.classFilter='${cls}';navigate('students')">View All →</button>
+        </div>
+      </div>`;
+    }).join('')}
+  </div>`;
+}
+
+function results(){
+  const cls=UI.classFilter||CLASSES[0];
+  const sts=classStudents(cls);
+  return`
+  <div class="filter-row">
+    ${CLASSES.map(c=>`<span class="chip${cls===c?' active':''}" onclick="UI.classFilter='${c}';render()">${c}</span>`).join('')}
+  </div>
+  <div class="table-wrap">
+    <div style="padding:14px 16px;border-bottom:1px solid var(--border);font-size:13px;font-weight:600">${cls} — ${DB.currentTerm}, ${DB.currentSession}</div>
+    ${sts.length===0?`<div class="empty-state"><div class="empty-icon">📋</div>No students in ${cls}</div>`:`
+    <table><thead><tr><th>Student</th><th>Subjects</th><th>Total</th><th>Average</th><th>Grade</th><th>Position</th><th></th></tr></thead><tbody>
+      ${sts.map(s=>{
+        const res=getResults(s.id,DB.currentTerm,DB.currentSession);
+        const tot=res.reduce((a,r)=>a+Number(r.score||0),0);
+        const avg=res.length?(tot/res.length):null;
+        return`<tr>
+          <td><div style="display:flex;align-items:center;gap:8px">${avatar(s.name,24,10)}${s.name}</div></td>
+          <td style="font-family:'DM Mono',monospace">${res.length}</td>
+          <td style="font-family:'DM Mono',monospace;font-weight:500">${res.length?tot:'—'}</td>
+          <td style="font-family:'DM Mono',monospace;color:var(--green)">${avg!==null?avg.toFixed(1):'—'}</td>
+          <td>${avg!==null?gradeBadge(calcGrade(avg)):'—'}</td>
+          <td style="font-weight:600;color:var(--amber)">${res.length?calcPosition(s.id,s.class,DB.currentTerm,DB.currentSession):'—'}</td>
+          <td><button class="btn btn-ghost btn-sm" onclick="openScoreModal('${s.id}')">+ Score</button></td>
+        </tr>`;
+      }).join('')}
+    </tbody></table>`}
+  </div>`;
+}
+
+function teachers(){
+  return`<div class="table-wrap"><table>
+    <thead><tr><th>Teacher</th><th>ID</th><th>Subject</th><th>Class</th><th>Phone</th><th>Action</th></tr></thead>
+    <tbody>${DB.teachers.length===0?`<tr><td colspan="6"><div class="empty-state"><div class="empty-icon">👨‍🏫</div>No teachers added yet</div></td></tr>`
+    :DB.teachers.map(t=>`<tr>
+      <td><div style="display:flex;align-items:center;gap:10px">${avatar(t.name)}<div><div style="font-weight:500">${t.name}</div><div style="font-size:11px;color:var(--text3)">${t.email||''}</div></div></div></td>
+      <td style="font-family:'DM Mono',monospace;font-size:12px;color:var(--text2)">${t.id}</td>
+      <td>${t.subject||'—'}</td>
+      <td>${t.assignedClass?`<span class="badge badge-b">${t.assignedClass}</span>`:'—'}</td>
+      <td>${t.phone||'—'}</td>
+      <td><button class="btn btn-danger btn-sm" onclick="deleteTeacher('${t.id}')">Delete</button></td>
+    </tr>`).join('')}
+    </tbody>
+  </table></div>`;
+}
+
+function attendance(){
+  const today=new Date().toISOString().split('T')[0];
+  const cls=UI.classFilter||CLASSES[0];
+  const sts=classStudents(cls);
+  const todayRecs=DB.attendance.filter(a=>a.date===today&&a.class===cls);
+  const presentCount=todayRecs.filter(a=>a.status==='Present').length;
+  return`
+  <div class="filter-row">
+    ${CLASSES.map(c=>`<span class="chip${cls===c?' active':''}" onclick="UI.classFilter='${c}';render()">${c}</span>`).join('')}
+    <span style="margin-left:auto;font-size:12px;color:var(--text3)">Today: ${today}</span>
+  </div>
+  ${todayRecs.length>0?`<div class="alert alert-success">✓ ${presentCount}/${sts.length} students marked today for ${cls}</div>`:''}
+  <div class="table-wrap">
+    <div style="padding:14px 16px;border-bottom:1px solid var(--border);display:flex;justify-content:space-between;align-items:center">
+      <span style="font-size:13px;font-weight:600">${cls} Attendance</span>
+      ${sts.length>0?`<button class="btn btn-primary btn-sm" onclick="markAllPresent('${cls}','${today}')">✓ Mark All Present</button>`:''}
+    </div>
+    ${sts.length===0?`<div class="empty-state"><div class="empty-icon">📅</div>No students in ${cls}</div>`:`
+    <table><thead><tr><th>Student</th><th>Today's Status</th><th>Action</th></tr></thead><tbody>
+      ${sts.map(s=>{
+        const rec=todayRecs.find(a=>a.studentId===s.id);
+        return`<tr>
+          <td><div style="display:flex;align-items:center;gap:8px">${avatar(s.name,24,10)}${s.name}</div></td>
+          <td>${rec?`<span class="badge badge-${rec.status==='Present'?'a':'f'}">${rec.status}</span>`:`<span style="color:var(--text3);font-size:12px">Not marked</span>`}</td>
+          <td><div style="display:flex;gap:4px">
+            <button class="btn btn-ghost btn-sm" onclick="markAtt('${s.id}','${cls}','${today}','Present')">✓ Present</button>
+            <button class="btn btn-danger btn-sm" onclick="markAtt('${s.id}','${cls}','${today}','Absent')">✗ Absent</button>
+          </div></td>
+        </tr>`;
+      }).join('')}
+    </tbody></table>`}
+  </div>`;
+}
+
+function studentProfile(){
+  const s=DB.students.find(x=>x.id===UI.viewStudentId);
+  if(!s)return`<div class="empty-state">Student not found. <button class="btn btn-ghost btn-sm" onclick="navigate('students')">Go Back</button></div>`;
+  const c=colorFor(s.name);
+  const res=getResults(s.id,DB.currentTerm,DB.currentSession);
+  const tot=res.reduce((a,r)=>a+Number(r.score||0),0);
+  const avg=res.length?(tot/res.length).toFixed(1):null;
+  const pos=res.length?calcPosition(s.id,s.class,DB.currentTerm,DB.currentSession):null;
+  return`
+  <div class="profile-header">
+    <div class="profile-avatar" style="background:${c}22;color:${c}">${initials(s.name)}</div>
+    <div>
+      <h2 style="font-size:18px;font-weight:600;margin-bottom:4px">${s.name}</h2>
+      <div style="color:var(--text3);font-size:12px;margin-bottom:8px">${s.id}</div>
+      <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap">
+        <span class="badge badge-b">${s.class}</span>
+        <span class="badge badge-${s.gender==='Male'?'male':'female'}">${s.gender}</span>
+        ${avg?`<span style="font-size:12px;color:var(--text3)">Average: <strong style="color:var(--green)">${avg}</strong></span>`:''}
+        ${pos?`<span style="font-size:12px;color:var(--text3)">Class Position: <strong style="color:var(--amber)">${pos}</strong></span>`:''}
+      </div>
+    </div>
+  </div>
+  <div class="tabs">
+    <div class="tab active" id="tab-bio" onclick="switchProfileTab('bio')">Bio Data</div>
+    <div class="tab" id="tab-results" onclick="switchProfileTab('results')">Academic Results (${DB.currentTerm})</div>
+  </div>
+  <div id="profile-content">
+    ${profileBio(s)}
+  </div>`;
+}
+
+function profileBio(s){
+  const fields=[['Full Name',s.name],['Date of Birth',s.dob||'—'],['Age',s.age?s.age+' years':'—'],['Gender',s.gender],['Class',s.class],['Address',s.address||'—'],['Parent/Guardian',s.parentName||'—'],['Parent Phone',s.parentPhone||'—'],['Parent Email',s.parentEmail||'—']];
+  return`<div class="info-grid">${fields.map(([l,v])=>`<div class="info-item"><div class="info-label">${l}</div><div class="info-value">${v}</div></div>`).join('')}</div>`;
+}
+
+function switchProfileTab(tab){
+  document.getElementById('tab-bio').classList.toggle('active',tab==='bio');
+  document.getElementById('tab-results').classList.toggle('active',tab==='results');
+  const s=DB.students.find(x=>x.id===UI.viewStudentId);
+  if(tab==='bio'){document.getElementById('profile-content').innerHTML=profileBio(s);return;}
+  const res=getResults(s.id,DB.currentTerm,DB.currentSession);
+  const tot=res.reduce((a,r)=>a+Number(r.score||0),0);
+  const avg=res.length?(tot/res.length).toFixed(1):null;
+  document.getElementById('profile-content').innerHTML=`
+  <div style="display:flex;gap:8px;margin-bottom:16px">
+    <select style="width:auto;padding:7px 11px" onchange="DB.currentTerm=this.value;saveDB();switchProfileTab('results')">${TERMS.map(t=>`<option${t===DB.currentTerm?' selected':''}>${t}</option>`).join('')}</select>
+    <select style="width:auto;padding:7px 11px" onchange="DB.currentSession=this.value;saveDB();switchProfileTab('results')">${SESSIONS.map(ss=>`<option${ss===DB.currentSession?' selected':''}>${ss}</option>`).join('')}</select>
+    <button class="btn btn-primary btn-sm" onclick="openScoreModal('${s.id}',true)">+ Add Score</button>
+  </div>
+  ${res.length===0?`<div class="empty-state"><div class="empty-icon">📊</div>No results for this term yet<br><button class="btn btn-primary btn-sm" style="margin-top:12px" onclick="openScoreModal('${s.id}',true)">Add First Score</button></div>`:`
+  <div class="table-wrap"><table>
+    <thead><tr><th>Subject</th><th>Score (/100)</th><th>Grade</th><th>Remark</th><th></th></tr></thead>
+    <tbody>
+      ${res.map(r=>{const g=calcGrade(r.score);const rmk=g==='A'?'Excellent':g==='B'?'Very Good':g==='C'?'Good':g==='D'?'Pass':g==='E'?'Poor':'Fail';
+      return`<tr><td>${r.subject}</td><td style="font-family:'DM Mono',monospace;font-weight:500">${r.score}</td><td>${gradeBadge(g)}</td><td style="color:var(--text3)">${rmk}</td><td><button class="btn btn-danger btn-sm" onclick="deleteResult('${r.id}')">×</button></td></tr>`;}).join('')}
+      <tr style="background:var(--bg3)"><td colspan="1" style="font-weight:600">TOTAL</td><td style="font-family:'DM Mono',monospace;font-weight:600">${tot}</td><td colspan="3" style="font-weight:500">Average: <span style="color:var(--green)">${avg}</span> &nbsp;|&nbsp; Position: <span style="color:var(--amber)">${calcPosition(s.id,s.class,DB.currentTerm,DB.currentSession)}</span></td></tr>
+    </tbody>
+  </table></div>`}`;
+}
+
+// ---- Actions ----
+function deleteStudent(id){
+  if(!confirm('Delete this student and all their records?'))return;
+  DB.students=DB.students.filter(s=>s.id!==id);
+  DB.results=DB.results.filter(r=>r.studentId!==id);
+  DB.attendance=DB.attendance.filter(a=>a.studentId!==id);
+  saveDB();render();
+}
+function deleteTeacher(id){if(!confirm('Delete this teacher?'))return;DB.teachers=DB.teachers.filter(t=>t.id!==id);saveDB();render();}
+function deleteResult(id){DB.results=DB.results.filter(r=>r.id!==id);saveDB();switchProfileTab('results');}
+function markAtt(sid,cls,date,status){
+  DB.attendance=DB.attendance.filter(a=>!(a.studentId===sid&&a.date===date));
+  DB.attendance.push({studentId:sid,class:cls,date,status});
+  saveDB();render();
+}
+function markAllPresent(cls,date){
+  classStudents(cls).forEach(s=>{
+    DB.attendance=DB.attendance.filter(a=>!(a.studentId===s.id&&a.date===date));
+    DB.attendance.push({studentId:s.id,class:cls,date,status:'Present'});
+  });
+  saveDB();render();
+}
+
+// ---- Modals ----
+function showModal(html){document.getElementById('modal-root').innerHTML=`<div class="modal-overlay" onclick="if(event.target===this)closeModal()"><div class="modal">${html}</div></div>`;}
+function closeModal(){document.getElementById('modal-root').innerHTML='';}
+
+function openStudentModal(id){
+  const s=id?DB.students.find(x=>x.id===id):null;
+  showModal(`
+  <div class="modal-title">${s?'Edit Student':'Add New Student'}</div>
+  <div class="form-grid">
+    <div class="form-group form-full"><label>Full Name *</label><input id="s-name" value="${s?.name||''}" placeholder="e.g. Amina Yusuf"></div>
+    <div class="form-group"><label>Date of Birth</label><input type="date" id="s-dob" value="${s?.dob||''}"></div>
+    <div class="form-group"><label>Age</label><input type="number" id="s-age" value="${s?.age||''}" placeholder="13" min="4" max="25"></div>
+    <div class="form-group"><label>Gender *</label><select id="s-gender"><option value="">Select…</option><option${s?.gender==='Male'?' selected':''}>Male</option><option${s?.gender==='Female'?' selected':''}>Female</option></select></div>
+    <div class="form-group"><label>Class *</label><select id="s-class"><option value="">Select…</option>${CLASSES.map(c=>`<option${s?.class===c?' selected':''}>${c}</option>`).join('')}</select></div>
+    <div class="form-group form-full"><label>Address</label><input id="s-address" value="${s?.address||''}" placeholder="Home address"></div>
+    <div class="form-group"><label>Parent/Guardian Name</label><input id="s-pname" value="${s?.parentName||''}" placeholder="Mr./Mrs. Name"></div>
+    <div class="form-group"><label>Parent Phone</label><input id="s-pphone" value="${s?.parentPhone||''}" placeholder="08012345678"></div>
+    <div class="form-group form-full"><label>Parent Email</label><input type="email" id="s-pemail" value="${s?.parentEmail||''}" placeholder="parent@example.com"></div>
+  </div>
+  <div class="modal-actions">
+    <button class="btn btn-ghost" onclick="closeModal()">Cancel</button>
+    <button class="btn btn-primary" onclick="saveStudent('${s?.id||''}')">${s?'Save Changes':'Add Student'}</button>
+  </div>`);
+}
+
+function saveStudent(eid){
+  const name=document.getElementById('s-name').value.trim();
+  const gender=document.getElementById('s-gender').value;
+  const cls=document.getElementById('s-class').value;
+  if(!name||!gender||!cls){alert('Name, gender and class are required.');return;}
+  const data={name,gender,class:cls,dob:document.getElementById('s-dob').value,age:document.getElementById('s-age').value,address:document.getElementById('s-address').value,parentName:document.getElementById('s-pname').value,parentPhone:document.getElementById('s-pphone').value,parentEmail:document.getElementById('s-pemail').value};
+  if(eid){const i=DB.students.findIndex(s=>s.id===eid);if(i>-1)DB.students[i]={...DB.students[i],...data};}
+  else{data.id=genSId();DB.students.push(data);}
+  saveDB();closeModal();render();
+}
+
+function openTeacherModal(){
+  showModal(`
+  <div class="modal-title">Add Teacher</div>
+  <div class="form-grid">
+    <div class="form-group form-full"><label>Full Name *</label><input id="t-name" placeholder="e.g. Mrs. Fatima Bello"></div>
+    <div class="form-group"><label>Phone</label><input id="t-phone" placeholder="08012345678"></div>
+    <div class="form-group"><label>Email</label><input type="email" id="t-email" placeholder="teacher@school.ng"></div>
+    <div class="form-group"><label>Subject</label><select id="t-subject"><option value="">Select…</option>${SUBJECTS.map(s=>`<option>${s}</option>`).join('')}</select></div>
+    <div class="form-group"><label>Assigned Class</label><select id="t-class"><option value="">Select…</option>${CLASSES.map(c=>`<option>${c}</option>`).join('')}</select></div>
+  </div>
+  <div class="modal-actions">
+    <button class="btn btn-ghost" onclick="closeModal()">Cancel</button>
+    <button class="btn btn-primary" onclick="saveTeacher()">Add Teacher</button>
+  </div>`);
+}
+
+function saveTeacher(){
+  const name=document.getElementById('t-name').value.trim();
+  if(!name){alert('Name is required.');return;}
+  DB.teachers.push({id:genTId(),name,phone:document.getElementById('t-phone').value,email:document.getElementById('t-email').value,subject:document.getElementById('t-subject').value,assignedClass:document.getElementById('t-class').value});
+  saveDB();closeModal();render();
+}
+
+function openScoreModal(sid,fromProfile=false){
+  const s=DB.students.find(x=>x.id===sid);
+  const existing=getResults(sid,DB.currentTerm,DB.currentSession).map(r=>r.subject);
+  const available=SUBJECTS.filter(sub=>!existing.includes(sub));
+  if(available.length===0){alert('All subjects already recorded for this student this term.');return;}
+  showModal(`
+  <div class="modal-title">Add Score — ${s?.name}</div>
+  <div style="font-size:12px;color:var(--text3);margin-bottom:16px">${DB.currentTerm}, ${DB.currentSession}</div>
+  <div class="form-grid">
+    <div class="form-group form-full"><label>Subject *</label><select id="r-sub"><option value="">Select…</option>${available.map(s=>`<option>${s}</option>`).join('')}</select></div>
+    <div class="form-group form-full"><label>Score (0 – 100) *</label><input type="number" id="r-score" min="0" max="100" placeholder="e.g. 78"></div>
+  </div>
+  <div class="modal-actions">
+    <button class="btn btn-ghost" onclick="closeModal()">Cancel</button>
+    <button class="btn btn-primary" onclick="saveScore('${sid}',${fromProfile})">Save Score</button>
+  </div>`);
+}
+
+function saveScore(sid,fromProfile){
+  const sub=document.getElementById('r-sub').value;
+  const sc=parseInt(document.getElementById('r-score').value);
+  if(!sub||isNaN(sc)||sc<0||sc>100){alert('Select a subject and enter a score between 0–100.');return;}
+  const rid='R'+Date.now()+Math.random().toString(36).slice(2,6);
+  DB.results.push({id:rid,studentId:sid,subject:sub,score:sc,term:DB.currentTerm,session:DB.currentSession});
+  saveDB();closeModal();
+  if(fromProfile)switchProfileTab('results');else render();
+}
+
+// ---- Boot ----
+loadDB();
+render();
+</script>
+</body>
+</html>
